@@ -1,9 +1,9 @@
 /** @file assg03-sim.cpp
  * @brief LC-3 Simulator
  *
- * @author Student Name
- * @note   cwid: 123456
- * @date   Spring 2024
+ * @author Eduardo Palacios
+ * @note   cwid: 50333534
+ * @date   Spring 2026
  * @note   ide:  VS Code Editor / IDE ; g++ 8.2.0 / GNU Make 4.2.1
  *
  * Command line invocation of LC-3 microarchitecture/VM simulator.
@@ -23,7 +23,7 @@ int main(int argc, char **argv)
   // Full system tests, to get the system tests to work and this simulation
   // to finally run, uncomment the call to the start() main function that you
   // should have implemented in task 9.
-  //start(0x0); // START PROGRAM
+  start(0x0); // START PROGRAM
   fprintf(stdout, "Occupied memory after program execution:\n");
   fprintf_mem_nonzero(stdout, mem, UINT16_MAX);
   fprintf(stdout, "Registers after program execution:\n");

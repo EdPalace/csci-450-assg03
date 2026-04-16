@@ -1,9 +1,9 @@
 /** @file lc3vm.c
  * @brief LC-3 VM Implementation
  *
- * @author Student Name
- * @note   cwid: 123456
- * @date   Spring 2024
+ * @author Eduardo Palacios
+ * @note   cwid: 50333534
+ * @date   Spring 2026
  * @note   ide:  g++ 8.2.0 / GNU Make 4.2.1
  *
  * Implementation of LC-3 VM/Microarchitecture simulator.  Functions
@@ -46,6 +46,9 @@ uint16_t PC_START = 0x3000;
  *   simply reads and returns the 16 bits stored at the indicated address.
  */
 // put your implememtation of mem_read() here below it documentation
+uint16_t mem_read (uint16_t address) {
+  return mem[address];
+}
 
 /** @brief memory write, transfer to memory
  *
@@ -63,6 +66,9 @@ uint16_t PC_START = 0x3000;
  *   character, or some other type of data.
  */
 // put your implememtation of mem_write() here below it documentation
+void mem_write (uint16_t address, uint16_t value) {
+  mem[address] = value;
+}
 
 /** @brief sign extend bits
  *
@@ -88,6 +94,13 @@ uint16_t PC_START = 0x3000;
  *    value.
  */
 // put your implememtation of sign_extend() here below it documentation
+uint16_t sign_extend (uint16_t bits, int size) {
+  bits &= (1u << size) - 1;          // keep only the low 'size' bits
+  if ((bits >> (size - 1)) & 1) {    // if sign bit is 1
+    bits |= (0xFFFF << size);      // fill upper bits with 1s
+  }
+  return bits;
+}
 
 /** @brief update condition register flags
  *
@@ -103,6 +116,17 @@ uint16_t PC_START = 0x3000;
  *   updated as a side effect of the operation just performed.
  */
 // put your implememtation of update_flags() here below it documentation
+void update_flags (enum registr r) {
+  if (reg[r] == 0) {
+    reg[RCND] = FZ;
+  } 
+  else if (reg[r] >> 15) {
+    reg[RCND] = FN;
+  } 
+  else {
+    reg[RCND] = FP;
+  }
+}
 
 /** @brief add operation
  *
@@ -130,6 +154,15 @@ uint16_t PC_START = 0x3000;
  *   instruction.
  */
 // put your implememtation of add() here below it documentation
+void add (uint16_t i) {
+  if (FIMM(i)) {
+    reg[DR(i)] = reg[SR1(i)] + SEXTIMM(i);
+  } 
+  else {
+    reg[DR(i)] = reg[SR1(i)] + reg[SR2(i)];
+  }
+  update_flags ((enum registr)DR(i));
+}
 
 /** @brief logical AND operation
  *
@@ -151,6 +184,15 @@ uint16_t PC_START = 0x3000;
  *   instruction.
  */
 // put your implememtation of andlc() here below it documentation
+void andlc (uint16_t i) {
+  if (FIMM(i)) {
+    reg[DR(i)] = reg[SR1(i)] & SEXTIMM(i);
+  } 
+  else {
+    reg[DR(i)] = reg[SR1(i)] & reg[SR2(i)];
+  }
+  update_flags ((enum registr)DR(i));
+}
 
 /** @brief logical NOT operation
  *
@@ -165,6 +207,10 @@ uint16_t PC_START = 0x3000;
  *   instruction.
  */
 // put your implememtation of notlc() here below it documentation
+void notlc (uint16_t i) {
+  reg[DR(i)] = ~reg[SR1(i)];
+  update_flags ((enum registr)DR(i));
+}
 
 /** @brief load RPC + offset
  *
@@ -183,6 +229,10 @@ uint16_t PC_START = 0x3000;
  *   second source register or the immediate value encoded in the
  */
 // put your implememtation of ld() here below it documentation
+void ld (uint16_t i) {
+  reg[DR(i)] = mem_read (reg[RPC] + PCOFF9(i));
+  update_flags ((enum registr)DR(i));
+}
 
 /** @brief load indirect
  *
@@ -200,6 +250,11 @@ uint16_t PC_START = 0x3000;
  *   second source register or the immediate value encoded in the
  */
 // put your implememtation of ldi() here below it documentation
+void ldi (uint16_t i) {
+  uint16_t addr = mem_read (reg[RPC] + PCOFF9(i));
+  reg[DR(i)] = mem_read (addr);
+  update_flags ((enum registr)DR(i));
+}
 
 /** @brief load base + relative offset
  * 
@@ -216,6 +271,10 @@ uint16_t PC_START = 0x3000;
  *   second source register or the immediate value encoded in the
  */
 // put your implememtation of ldr() here below it documentation
+void ldr (uint16_t i) {
+  reg[DR(i)] = mem_read (reg[SR1(i)] + OFF6(i));
+  update_flags ((enum registr)DR(i));
+}
 
 /** @brief load effective address
  *
@@ -233,6 +292,9 @@ uint16_t PC_START = 0x3000;
  *   second source register or the immediate value encoded in the
  */
 // put your implememtation of lea() here below it documentation
+void lea (uint16_t i) {
+  reg[DR(i)] = reg[RPC] + PCOFF9(i);
+}
 
 /** @brief store to PC + offset
  *
@@ -248,6 +310,9 @@ uint16_t PC_START = 0x3000;
  *   second source register or the immediate value encoded in the
  */
 // put your implememtation of st() here below it documentation
+void st (uint16_t i) {
+  mem_write (reg[RPC] + PCOFF9(i), reg[DR(i)]);
+}
 
 /** @brief store indirect
  *
@@ -264,6 +329,10 @@ uint16_t PC_START = 0x3000;
  *   second source register or the immediate value encoded in the
  */
 // put your implememtation of sti() here below it documentation
+void sti (uint16_t i) {
+  uint16_t addr = mem_read (reg[RPC] + PCOFF9(i));
+  mem_write (addr, reg[DR(i)]);
+}
 
 /** @brief store offset relative to base address
  *
@@ -279,6 +348,9 @@ uint16_t PC_START = 0x3000;
  *   second source register or the immediate value encoded in the
  */
 // put your implememtation of str() here below it documentation
+void str (uint16_t i) {
+  mem_write (reg[SR1(i)] + OFF6(i), reg[DR(i)]);
+}
 
 /** @brief jump unconditionally
  *
@@ -292,6 +364,9 @@ uint16_t PC_START = 0x3000;
  *   second source register or the immediate value encoded in the
  */
 // put your implememtation of jmp() here below its documentation
+void jmp (uint16_t i) {
+  reg[RPC] = reg[SR1(i)];
+}
 
 /** @brief conditional branch
  *
@@ -310,6 +385,11 @@ uint16_t PC_START = 0x3000;
  *   second source register or the immediate value encoded in the
  */
 // put your implememtation of br() here below its documentation
+void br(uint16_t i) {
+  if (DR(i) & reg[RCND]) {
+    reg[RPC] = reg[RPC] + PCOFF9(i);
+  }
+}
 
 /** @brief jump to/from subtroutine
  *
@@ -323,6 +403,15 @@ uint16_t PC_START = 0x3000;
  *   second source register or the immediate value encoded in the
  */
 // put your implememtation of jsr() here below its documentation
+void jsr(uint16_t i) {
+  reg[R7] = reg[RPC];
+  if (FL(i)) {
+    reg[RPC] = reg[RPC] + PCOFF11(i);
+  } 
+  else {
+    reg[RPC] = reg[SR1(i)];
+  }
+}
 
 /** @brief return from interrupt
  *
@@ -488,7 +577,24 @@ void trap(uint16_t i)
  */
 // you need to declare the operator execution lookup table here.  This will be an
 // array of function pointers to your opcode microcode execution functions.
-
+op_ex_f op_ex[NUMOPS] = {
+  br,     // 0x0
+  add,    // 0x1
+  ld,     // 0x2
+  st,     // 0x3
+  jsr,    // 0x4
+  andlc,  // 0x5
+  ldr,    // 0x6
+  str,    // 0x7
+  rti,    // 0x8
+  notlc,  // 0x9
+  ldi,    // 0xA
+  sti,    // 0xB
+  jmp,    // 0xC
+  res,    // 0xD
+  lea,    // 0xE
+  trap    // 0xF
+};
 
 /** @brief start/run LC-3 simulator
  *
@@ -506,6 +612,15 @@ void trap(uint16_t i)
  *   in this routine.
  */
 // put your implememtation of start() here below its documentation
+void start (uint16_t offset) {
+  reg[RPC] = PC_START + offset;
+  running = true;
+  while (running) {
+    uint16_t instr = mem_read (reg[RPC]);
+    reg[RPC]++;
+    op_ex[OPC(instr)](instr);
+  }
+}
 
 /** @brief load an LC-3 machine instruction image
  *

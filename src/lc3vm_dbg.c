@@ -1,9 +1,9 @@
 /** @file lc3vm_dbg.c
  * @brief LC-3 VM Debug / Test
  *
- * @author Student Name
- * @note   cwid: 123456
- * @date   Spring 2024
+ * @author Eduardo Palacios
+ * @note   cwid: 50333534
+ * @date   Spring 2026
  * @note   ide:  g++ 8.2.0 / GNU Make 4.2.1
  *
  * Implementation of LC-3 helper functions, useful
